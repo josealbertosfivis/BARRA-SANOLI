@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Barra Sanoli — Café & Barra</title>
+  <meta name="description" content="Barra Sanoli - Café, cocteles y ambiente. Menú, reservas y contacto." />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Montserrat:wght@500;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070707;
+      --gold:#c9a735;
+      --cream:#f7efe2;
+      --muted:#9a8f86;
+      --red:#ff1c1c;
+      --card-bg: rgba(255,255,255,0.02);
+      --glass: rgba(255,255,255,0.03);
+      --accent-border: rgba(255,28,28,0.16);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--cream);
+      font-family: Roboto, system-ui, -apple-system, "Segoe UI", Arial;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    /* subtle textured backdrop */
+    body::before{
+      content:"";
+      position:fixed; inset:0; z-index:0;
+      background-image: url('https://images.unsplash.com/photo-1505691723518-36a0a3f7b6d3?auto=format&fit=crop&w=2000&q=80');
+      background-size:cover; background-position:center; opacity:0.12; filter:grayscale(20%) contrast(90%) brightness(36%);
+      pointer-events:none;
+    }
+    body::after{ content:""; position:fixed; inset:0; z-index:0; background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.85)); pointer-events:none; }
+
+    .container{ max-width:1100px; margin:0 auto; padding:0 18px; position:relative; z-index:2 }
+
+    /* Header */
+    header{ position:fixed; top:16px; left:0; right:0; display:flex; justify-content:center; z-index:12; }
+    .nav-bar{
+      width:calc(100% - 36px); max-width:1100px; display:flex; align-items:center; gap:16px;
+      padding:10px 14px; border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03); backdrop-filter: blur(6px);
+    }
+    .nav-left{ display:flex; gap:18px; align-items:center }
+    .brand{ font-family:'Playfair Display', serif; font-size:20px; color:var(--cream); letter-spacing:1px; }
+    nav a{ color:var(--cream); text-decoration:none; font-weight:600; font-family:Montserrat; padding:8px 6px; border-radius:8px; }
+    nav a:hover, nav a:focus{ color:var(--gold); outline:none; box-shadow:0 4px 18px rgba(201,167,53,0.08); }
+    .menu-toggle{ display:none; margin-left:auto; cursor:pointer; background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px 10px; border-radius:10px; color:var(--cream) }
+
+    /* Header social buttons */
+    .socials-header { margin-left:auto; display:flex; gap:8px; align-items:center; }
+    .social-btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:40px; height:40px; border-radius:10px; background:transparent;
+      border:1px solid rgba(255,255,255,0.04); color:var(--cream); text-decoration:none;
+      transition: transform .18s, background .18s, color .18s;
+    }
+    .social-btn:hover{ transform:translateY(-4px); background:linear-gradient(90deg,var(--gold),#ffd27a); color:var(--bg); border-color:rgba(0,0,0,0.12) }
+
+    /* Floating social bar (left) */
+    .social-floating{ position:fixed; left:16px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:10px; z-index:11 }
+    .social-floating a{ width:46px; height:46px; border-radius:12px; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; color:var(--cream); text-decoration:none; border:1px solid rgba(255,255,255,0.04); transition: transform .18s, background .18s }
+    .social-floating a:hover{ transform:translateX(6px); background:linear-gradient(90deg,var(--gold),#ffd27a); color:var(--bg) }
+    .social-tooltip{ position:absolute; left:62px; background:rgba(0,0,0,0.6); color:var(--cream); padding:6px 10px; border-radius:6px; font-size:13px; white-space:nowrap; opacity:0; transform:translateX(-6px); transition:opacity .15s,transform .15s; pointer-events:none; }
+    .social-floating a:hover + .social-tooltip{ opacity:1; transform:translateX(0) }
+
+    /* HERO with video background */
+    .hero{ min-height:64vh; display:flex; align-items:center; justify-content:center; text-align:center; padding:64px 18px 36px; position:relative; z-index:2; overflow:hidden; border-radius:8px }
+    /* video covers hero */
+    .hero-video-wrap{ position:absolute; inset:0; z-index:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .hero-video-wrap video{ width:100%; height:100%; object-fit:cover; opacity:0.48; filter:brightness(0.55) contrast(0.95) saturate(0.9); }
+    /* overlay to keep text readable */
+    .hero-overlay{ position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.55)); z-index:1; pointer-events:none; }
+
+    .hero-content{ position:relative; z-index:2; max-width:900px; padding:18px }
+    .hero-title{ font-family:'Playfair Display', serif; font-size:clamp(44px,7.6vw,96px); margin:0; color:var(--cream);
+      text-shadow: 3px 3px 14px var(--red), 0 0 20px rgba(255,28,28,0.45);
+      transform: translateZ(0); transition: transform .35s ease;
+    }
+    .hero-title:hover{ transform: translateY(-6px) scale(1.01); }
+    .hero-sub{ margin-top:10px; color:var(--muted); font-family:Montserrat; font-size:15px }
+    .hero-welcome{ margin-top:14px; color:var(--cream); font-weight:600; font-size:16px; letter-spacing:0.6px }
+    .hero-slogan{ margin-top:8px; color:var(--red); font-weight:800; letter-spacing:1px; font-family:Montserrat; text-shadow:2px 2px 8px rgba(255,28,28,0.28) }
+
+    /* small social row inside hero */
+    .hero-social-row{ display:flex; gap:10px; justify-content:center; margin-top:16px; z-index:3 }
+    .hero-social{ width:38px; height:38px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.04); color:var(--cream); text-decoration:none }
+    .hero-social:hover{ background:linear-gradient(90deg,var(--gold),#ffd27a); color:var(--bg) }
+
+    /* video controls (small) */
+    .video-controls{ display:inline-flex; gap:8px; margin-top:12px; align-items:center; justify-content:center; z-index:3 }
+    .vc-btn{ background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--cream); padding:8px 10px; border-radius:8px; cursor:pointer }
+    .vc-btn:hover{ background:rgba(255,255,255,0.02) }
+
+    main{ position:relative; z-index:2; padding-bottom:36px }
+
+    /* rest of styles (kept from prior version) */
+    @keyframes floaty { 0%{ transform: translateY(0) } 50%{ transform: translateY(-6px) } 100%{ transform: translateY(0) } }
+    h3.section-title{ font-family:Montserrat; font-size:24px; margin:28px 0 12px; text-align:center; color:var(--cream); text-shadow: 3px 3px 12px var(--red); animation: floaty 6s ease-in-out infinite; display:block; }
+    .panel{ background:var(--card-bg); border:1px solid rgba(255,255,255,0.03); padding:16px; border-radius:12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+    .menu-grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:18px; margin-top:8px; }
+    .card{ background:transparent; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); transition: transform .25s, box-shadow .25s, border-color .25s; }
+    .card:hover{ transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,0.6), 0 0 28px rgba(255,28,28,0.08); border-color: var(--accent-border); }
+    .card img{ width:100%; height:180px; object-fit:cover; border-radius:10px; display:block; border:2px solid rgba(0,0,0,0.36); cursor:pointer; }
+    .card h4{ margin:10px 0 6px; font-family:Playfair Display; color:var(--cream); font-size:18px; text-shadow:1px 1px 6px rgba(255,28,28,0.14) }
+    .menu-item{ display:flex; justify-content:space-between; align-items:flex-start; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,0.03); gap:12px }
+    .menu-item:last-child{ border-bottom:none }
+    .menu-item .name { flex:1; }
+    .menu-item .desc { color:var(--muted); font-size:13px; margin-top:6px }
+    .price{ color:var(--gold); font-weight:700; white-space:nowrap; margin-left:12px; }
+    .price.red{ color:var(--red); }
+    details > summary{ list-style:none; cursor:pointer; padding:10px 12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005)); border:1px solid rgba(255,255,255,0.03); margin-bottom:10px; font-weight:700 }
+    .gallery{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:12px }
+    .gallery img{ width:100%; height:160px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid rgba(0,0,0,0.35) }
+    .contact{ display:grid; grid-template-columns: 1fr 360px; gap:18px; margin-top:12px }
+    input, textarea{ width:100%; background:transparent; color:var(--cream); border:1px solid rgba(255,255,255,0.06); padding:10px; border-radius:8px; outline:none }
+    input:focus, textarea:focus{ box-shadow: 0 6px 18px rgba(255,28,28,0.08); border-color: rgba(255,28,28,0.12) }
+    label{ display:block; font-size:13px; margin-bottom:6px; color:var(--muted) }
+    .btn{ background:var(--gold); color:#121212; padding:10px 14px; border-radius:8px; font-weight:700; border:none; cursor:pointer }
+    .btn.secondary{ background:transparent; color:var(--gold); border:1px solid rgba(255,255,255,0.04) }
+    footer{ padding:28px 0; color:var(--muted); font-size:14px; text-align:center; margin-top:24px }
+    .footer-row{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:10px }
+    .footer-row a{ color:var(--gold); text-decoration:none; font-weight:700 }
+    .lightbox{ position:fixed; inset:0; display:none; z-index:999; background: rgba(0,0,0,0.92); align-items:center; justify-content:center; padding:20px }
+    .lightbox.show{ display:flex }
+    .lightbox img{ max-width:92%; max-height:82%; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,0.7), 0 0 36px rgba(255,28,28,0.18) }
+    .lightbox .close{ position:absolute; top:18px; right:22px; font-size:28px; color:var(--cream); cursor:pointer; text-shadow:1px 1px 8px var(--red) }
+    .lightbox .nav-btn{ position:absolute; top:50%; transform:translateY(-50%); font-size:48px; color:var(--cream); cursor:pointer; padding:6px 12px; opacity:0.9; }
+    .lightbox .prev{ left:18px } .lightbox .next{ right:18px }
+    .to-top{ position:fixed; bottom:28px; right:24px; background:var(--red); color:#fff; padding:10px 12px; border-radius:999px; display:none; z-index:10; box-shadow:0 10px 30px rgba(0,0,0,0.6); cursor:pointer; border:none }
+    .to-top.show{ display:block }
+    :focus-visible{ outline:3px solid rgba(255,28,28,0.18); outline-offset:4px; border-radius:8px }
+
+    /* responsive */
+    @media(max-width:980px){ .gallery{ grid-template-columns: repeat(2,1fr) } .contact{ grid-template-columns:1fr } .menu-toggle{ display:inline-flex } nav{ display:none } .nav-bar.expanded nav{ display:flex; flex-direction:column; position:absolute; top:64px; left:18px; right:18px; background:linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.9)); padding:12px; border-radius:10px } .social-floating{ display:none } }
+    @media(max-width:700px){ .menu-grid{ grid-template-columns:1fr } .card img{ height:160px } .hero{ min-height:48vh } h3.section-title{ font-size:20px } .gallery img{ height:110px } .hero-social-row{ gap:8px } .hero-social{ width:34px; height:34px } }
+  </style>
+</head>
+<body>
+  <!-- Floating social bar -->
+  <div class="social-floating" aria-hidden="false">
+    <a href="https://www.instagram.com/barra_sanoli/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.5A4.5 4.5 0 1 0 16.5 13 4.5 4.5 0 0 0 12 8.5zm5.6-2.9a1.1 1.1 0 1 0 1.1 1.1 1.1 1.1 0 0 0-1.1-1.1zM12 10.2A1.8 1.8 0 1 1 10.2 12 1.8 1.8 0 0 1 12 10.2z"/></svg>
+    </a>
+    <div class="social-tooltip">Instagram</div>
+
+    <a href=https://www.facebook.com/BARRASANOLI/ target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" xmlns="http://www.w3.org/2000/svg"><path d="M22 12A10 10 0 1 0 10 22v-7H7v-3h3V9.5A4.5 4.5 0 0 1 14.5 5H17v3h-1.5A1.5 1.5 0 0 0 14 9.5V12h3l-1 3h-2v7a10 10 0 0 0 8-10z"/></svg>
+    </a>
+    <div class="social-tooltip">Facebook</div>
+
+    <a href=https://www.tiktok.com/@barra_sanoli?is_from_webapp=1&sender_device=pc target="_blank" rel="noopener" aria-label="TikTok" title="TikTok">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" xmlns="http://www.w3.org/2000/svg"><path d="M9 3v10.5A4.5 4.5 0 1 0 13.5 18V8h3V5a6 6 0 0 1-7-2z"/></svg>
+    </a>
+    <div class="social-tooltip">TikTok</div>
+<a href="https://wa.me/18098668481" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 2H4a2 2 0 0 0-2 2v16l4-1 1 1 2-1 1 1 7-2 2-9 1-7a2 2 0 0 0-2-2z"/>
+  </svg>
+</a>
+<div class="social-tooltip">WhatsApp</div>
+
+  </div>
+
+  <header>
+    <div class="nav-bar container" aria-label="Navegación principal">
+      <div class="nav-left">
+        <div class="brand">Barra Sanoli</div>
+        <nav id="mainNav" role="navigation" aria-label="Enlaces principales">
+          <a href="#inicio">Inicio</a>
+          <a href="#cafeteria">Cafetería</a>
+          <a href="#bebidas">Bebidas</a>
+          <a href="#comida">Comida</a>
+          <a href="#bar">Bar</a>
+          <a href="#combos">Combos</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav">Menú ▾</button>
+
+      <div class="socials-header" aria-label="Redes sociales">
+        <a class="social-btn" href=https://www.instagram.com/barra_sanoli/ target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.5A4.5 4.5 0 1 0 16.5 13 4.5 4.5 0 0 0 12 8.5zm5.6-2.9a1.1 1.1 0 1 0 1.1 1.1 1.1 1.1 0 0 0-1.1-1.1zM12 10.2A1.8 1.8 0 1 1 10.2 12 1.8 1.8 0 0 1 12 10.2z"/></svg>
+        </a>
+        <a class="social-btn" href=https://www.facebook.com/BARRASANOLI/ target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12A10 10 0 1 0 10 22v-7H7v-3h3V9.5A4.5 4.5 0 0 1 14.5 5H17v3h-1.5A1.5 1.5 0 0 0 14 9.5V12h3l-1 3h-2v7a10 10 0 0 0 8-10z"/></svg>
+        </a>
+        <a class="social-btn" href=https://www.tiktok.com/@barra_sanoli?is_from_webapp=1&sender_device=pc target="_blank" rel="noopener" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3v10.5A4.5 4.5 0 1 0 13.5 18V8h3V5a6 6 0 0 1-7-2z"/></svg>
+        </a>
+        <a class="social-btn" href="https://wa.me/18098668481" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v16l4-1 1 1 2-1 1 1 7-2 2-9 1-7a2 2 0 0 0-2-2z"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="inicio" role="main">
+    <!-- HERO with video background (place 111.mp4 next to this HTML file) -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-video-wrap" aria-hidden="true">
+        <!-- NOTE: put the file '111.mp4' in the same folder as this HTML -->
+          <!-- fallback poster if video not found -->
+        </video>
+      </div>
+
+      <div class="hero-overlay"></div>
+
+<div class="hero-content">
+  <h1 id="hero-title" class="hero-title">BARRA SANOLI</h1>
+  
+  <div class="hero-slogan">cuando el gusto importa elige a sanoli</div>
+  <div class="hero-welcome">¡Te damos la más cordial bienvenida!</div>
+  <p class="hero-description">
+    Nos complace recibirte en un espacio donde el sabor, la calidad y la atención se combinan para ofrecerte una experiencia única. 
+    Descubre nuestras bebidas, café y delicias cuidadosamente elaboradas para que cada visita sea memorable e inolvidable.
+  </p>
+
+</div>
+<style>
+
+  /* Fondo moderno con overlay oscuro semi-transparente */
+  .hero-overlay {
+    position: absolute;
+    top: 100%;
+    left: 100%;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5); /* Sutil oscuridad sobre imagen de fondo */
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #fff;
+    padding: 120px 20px;
+    font-family: 'Playfair Display', serif; /* Tipografía elegante */
+  }
+
+  .hero-title {
+    font-size: 4rem;
+    font-weight: 700;
+    color: #D4AF37; /* Dorado refinado */
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.4); /* Sombra suave para elegancia */
+  }
+
+  .hero-slogan {
+    font-size: 1.8rem;
+    font-style: italic;
+    color: #F0EAD6; /* Color crema suave */
+    margin-bottom: 20px;
+  }
+
+  .hero-welcome {
+    font-size: 1.4rem;
+    font-weight: 500;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .hero-description {
+    font-size: 1rem;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.8;
+    color: #ECE8DC;
+  }
+
+  /* Efecto de aparición suave */
+  .hero-content > * {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 1s forwards;
+    animation-delay: 0.3s;
+  }
+
+  .hero-content > *:nth-child(2) { animation-delay: 0.5s; }
+  .hero-content > *:nth-child(3) { animation-delay: 0.7s; }
+  .hero-content > *:nth-child(4) { animation-delay: 0.9s; }
+
+  @keyframes fadeInUp {
+    to {
+      opacity: 1;
+      transform: translateY(5);
+    }
+  }
+</style>
+
+<div
+
+        
+      </div>
+    </section>
+
+    <!-- MENÚ (integrado y seccionado) -->
+    <section aria-labelledby="cafeteria-title" class="panel" id="cafeteria" style="margin-top:6px">
+      <h3 id="cafeteria-title" class="section-title">Cafetería Sanoli</h3>
+
+      <details open>
+        <summary>CUANDO EL GUSTO IMPORTA ELIGE A SANOLI</summary>
+        <div class="menu-grid">
+          <div class="card">
+            <img data-src=https://cdn.pixabay.com/photo/2013/08/11/19/46/coffee-171653_1280.jpg alt="Café Sanoli — Espresso" loading="lazy">
+            <h4>Especiales de Café</h4>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Café Sanoli</strong>
+                <div class="desc">Café negro de tueste medio-fuerte, aroma profundo y final limpio.</div>
+              </div>
+              <div class="price red">RD$70</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Latte Clásico</strong>
+                <div class="desc">Espresso con leche vaporizada y textura sedosa; perfecto para empezar el día.</div>
+              </div>
+              <div class="price">RD$95</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Capuchino Cremoso</strong>
+                <div class="desc">Equilibrio entre espresso, espuma densa y un toque de cacao.</div>
+              </div>
+              <div class="price">RD$100</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Mocaccino Sanoli</strong>
+                <div class="desc">Café y chocolate combinados con leche espumada para un sabor reconfortante.</div>
+              </div>
+              <div class="price">RD$110</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Frappé Sanoli</strong>
+                <div class="desc">Bebida fría, cremosa y refrescante — ideal para días calurosos.</div>
+              </div>
+              <div class="price">RD$130</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Té caliente</strong>
+                <div class="desc">Selección: verde, negro o menta — servido caliente y aromático.</div>
+              </div>
+              <div class="price">RD$60</div>
+            </div>
+
+            <div class="menu-item">
+              <div class="name">
+                <strong>Chocolate Caliente</strong>
+                <div class="desc">Hecho con cacao real y leche, textura suave y sabor reconfortante.</div>
+              </div>
+              <div class="price">RD$85</div>
+            </div>
+
+          </div>
+
+          <div class="card">
+            <img data-src=https://images.aws.nestle.recipes/original/958dea340b6b511c3f94763e07f7ed42_latte-de-vainilla-y-jengibre.jpg alt="Cafetería — ambiente" loading="lazy">
+            <h4>Recomendados & Extras</h4>
+            <div class="menu-item"><div class="name"><strong>Cold Brew</strong><div class="desc">Café infusionado en frío, cuerpo suave y claridad en sabor.</div></div><div class="price">RD$N/A</div></div>
+            <div class="menu-item"><div class="name"><strong>Latte Vainilla</strong><div class="desc">Latte con sirope natural de vainilla, aroma dulce y equilibrado.</div></div><div class="price">RD$N/A</div></div>
+            <div style="margin-top:10px;color:var(--muted)">Puedes pedir leche vegetal (almendra, avena) o ajustar dulzura.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="bebidas" class="panel" aria-labelledby="bebidas-title" style="margin-top:18px">
+      <h3 id="bebidas-title" class="section-title">Bebidas frías y naturales</h3>
+      <details open>
+        <summary>Ver bebidas frías y naturales</summary>
+        <div class="menu-grid">
+          <div class="card">
+            <img data-src=https://recetasdebatidos.com/wp-content/uploads/2021/03/Limonada-Alcalina-1.jpg alt="Limonada Sanoli" loading="lazy">
+            <h4>Frías & Naturales</h4>
+
+            <div class="menu-item"><div class="name"><strong>Limonada Sanoli</strong><div class="desc">Limonada natural, con opción de menta o jengibre — refrescante y artesanal.</div></div><div class="price">RD$70</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Té Frío Artesanal</strong><div class="desc">Té negro infusionado con frutas, balance refrescante y poco azúcar.</div></div><div class="price">RD$75</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Smoothie Tropical</strong><div class="desc">Mezcla de mango, fresa y piña — natural y cargado de frutas.</div></div><div class="price">RD$120</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Agua de Coco Natural</strong><div class="desc">Directa del coco — hidratante y muy fresca.</div></div><div class="price">RD$80</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Refrescos / Agua</strong><div class="desc">Coca-Cola, Sprite o agua embotellada.</div></div><div class="price">RD$50–60</div></div>
+
+          </div>
+
+          <div class="card">
+            <img data-src=https://media.istockphoto.com/id/1439755764/es/foto/agitar-el-mango-en-un-vaso-sobre-fondo-oscuro-con-hojas-maqueta-de-bebida-en-concepto.jpg?s=170667a&w=0&k=20&c=KmYC0ChTMTARWfVBXVit-Wj7DymV5fCUHDQ0Rm1Sems= alt="Smoothie Sanoli" loading="lazy">
+            <h4>Batidos & Frappés</h4>
+            <div class="menu-item"><div class="name"><strong>Frappé Sanoli</strong><div class="desc">Cremoso, frío y disponible en sabores clásicos.</div></div><div class="price">RD$130</div></div>
+            <div style="margin-top:10px;color:var(--muted)">Opciones sin azúcar y con suplementos (proteína, chía) disponibles.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="comida" class="panel" aria-labelledby="comida-title" style="margin-top:18px">
+      <h3 id="comida-title" class="section-title">Comida rápida Sanoli</h3>
+      <details open>
+        <summary>Ver comidas rápidas</summary>
+        <div class="menu-grid">
+          <div class="card">
+            <img data-src=https://www.elespectador.com/resizer/-U3yviZuQ8n5v7VPsPfhFuwv81g=/arc-anglerfish-arc2-prod-elespectador/public/DGSDG7RMVJAT7JORSDRBBWZFWA.jpg alt="Empanadas Sanoli" loading="lazy">
+            <h4>Snacks & Panes</h4>
+
+            <div class="menu-item"><div class="name"><strong>Empanadas artesanales</strong><div class="desc">Rellenos: queso / pollo / jamón y queso — masa crujiente y relleno sabroso.</div></div><div class="price">RD$60 c/u</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Sandwich Sanoli</strong><div class="desc">Jamón, queso y lechuga en pan artesanal: fresco y bien equilibrado.</div></div><div class="price">RD$130</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Panini Mixto</strong><div class="desc">Jamón serrano y queso fundido en pan grillado.</div></div><div class="price">RD$140</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Croissant relleno</strong><div class="desc">Relleno de queso crema con jamón o pollo — hojaldrado y ligero.</div></div><div class="price">RD$130</div></div>
+
+          </div>
+
+          <div class="card">
+            <img data-src=https://media.istockphoto.com/id/888366454/es/foto/de-pollo.jpg?s=612x612&w=0&k=20&c=3SO7GRUXc4kMxWP8J3Z7pFmHNidj0Ed7iZn6Ny2fR08=   alt="Wrap Sanoli" loading="lazy">
+            <h4>Platos rápidos</h4>
+
+            <div class="menu-item"><div class="name"><strong>Wrap Tropical</strong><div class="desc">Pollo, vegetales frescos y salsa especial — ideal para comer en movimiento.</div></div><div class="price">RD$150</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Picadera Sanoli</strong><div class="desc">Tabla con salami, queso, yuca frita y tostones — para compartir.</div></div><div class="price">RD$250</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Brownie casero</strong><div class="desc">Recién horneado, opción con nueces — perfecto con café.</div></div><div class="price">RD$85</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Postre del día</strong><div class="desc">Consulta en caja — siempre algo distinto y casero.</div></div><div class="price">Desde RD$90</div></div>
+
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="bar" class="panel" aria-labelledby="bar-title" style="margin-top:18px">
+      <h3 id="bar-title" class="section-title">Bar Sanoli</h3>
+      <details open>
+        <summary>Ver tragos y cocteles</summary>
+        <div class="menu-grid">
+          <div class="card">
+            <img data-src=https://static.vecteezy.com/system/resources/thumbnails/012/055/400/small/alcoholic-and-non-alcoholic-cocktails-on-dark-marble-table-summer-refreshments-photo.jpg alt="Cócteles Sanoli" loading="lazy">
+            <h4>Cócteles & Firmas</h4>
+
+            <div class="menu-item"><div class="name"><strong>Ron con Cola</strong><div class="desc">Clásico dominicano con ron local y toque de limón.</div></div><div class="price">RD$100</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Cuba Libre</strong><div class="desc">Ron, cola y un toque generoso de limón fresco.</div></div><div class="price">RD$120</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Piña Colada</strong><div class="desc">Dulce, cremosa y tropical — ron, piña y crema de coco.</div></div><div class="price">RD$150</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Mojito Clásico</strong><div class="desc">Hierbabuena, lima, azúcar y ron — fresco y liviano.</div></div><div class="price">RD$150</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Margarita Fría</strong><div class="desc">Tequila, jugo de limón y borde de sal — cítrica y balanceada.</div></div><div class="price">RD$160</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Espresso Martini Sanoli</strong><div class="desc">Café, vodka y licor — elegante, intenso y cremoso.</div></div><div class="price">RD$180</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Shot de café con ron</strong><div class="desc">Shot corto y potente — mezcla perfecta de café y ron.</div></div><div class="price">RD$90</div></div>
+
+          </div>
+
+          <div class="card">
+            <img data-src=https://shotafuq.com/wp-content/uploads/2024/07/Shots-Tematicos-1024x683.webp alt="Bar Sanoli" loading="lazy">
+            <h4>Especiales y Shots</h4>
+            <div style="margin-top:8px;color:var(--muted)">Pregunta al bartender por tragos fuera de carta, versiones sin alcohol y maridajes con picaderas.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="combos" class="panel" aria-labelledby="combos-title" style="margin-top:18px">
+      <h3 id="combos-title" class="section-title">Combos y Promociones</h3>
+      <details open>
+        <summary>Ver combos y promociones</summary>
+        <div class="menu-grid">
+          <div class="card">
+            <img data-src=https://www.natusal.com.co/wp-content/uploads/2019/12/Alitas-bbq.png alt="Combos Sanoli" loading="lazy">
+            <h4>Combos</h4>
+
+            <div class="menu-item"><div class="name"><strong>Desayuno Sanoli</strong><div class="desc">Café + empanada + jugo natural — desayuno balanceado y rápido.</div></div><div class="price">RD$165</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Lunch Express</strong><div class="desc">Panini o wrap + refresco — opción rápida y completa.</div></div><div class="price">RD$180</div></div>
+
+            <div class="menu-item"><div class="name"><strong>After Work</strong><div class="desc">Mojito o Cuba Libre + picadera — ideal para cerrar el día.</div></div><div class="price">RD$250</div></div>
+
+            <div class="menu-item"><div class="name"><strong>Tarde Dulce</strong><div class="desc">Capuchino + brownie casero — momento perfecto para el postre.</div></div><div class="price">RD$140</div></div>
+
+          </div>
+
+          <div class="card">
+            <img data-src=https://www.cocinavital.mx/wp-content/uploads/2023/12/receta-costillas-bbq-en-estufa.jpg alt="Promociones Sanoli" loading="lazy">
+            <h4>Promociones</h4>
+            <div style="margin-top:8px;color:var(--muted)">Sigue nuestras redes para ofertas diarias, eventos y noches de mixología.</div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Galería -->
+    <section id="galeria" style="margin-top:18px">
+      <h3 class="section-title">Galería</h3>
+      <div class="gallery">
+        <img data-src=https://images.contentstack.io/v3/assets/blt45c082eaf9747747/blt6169cd9b22f11215/6686b3b894a816737e07cb16/freeletics-summer-mocktails.jpeg?format=pjpg&auto=webp&quality=76&width=1232 alt="Interior Barra Sanoli" loading="lazy">
+        <img data-src=https://mojo.generalmills.com/api/public/content/Jux7dyxeZkil7DItoM8mrw_gmi_hi_res_jpeg.jpeg?v=47586d07&t=16e3ce250f244648bef28c5949fb99ff alt="Café art" loading="lazy">
+        <img data-src=https://images.mrcook.app/recipe-image/0191e685-4e74-7db4-8fea-44505ec7a628 alt="Cóctel" loading="lazy">
+      </div>
+    </section>
+
+    <!-- Contacto -->
+    <section id="contacto" style="margin-top:18px">
+      <h3 class="section-title">Contacto & Reservas</h3>
+      <div class="8098668481">
+        <form id="contactForm" class="panel" onsubmit="return submitForm(event)" aria-label="Formulario de reservas">
+          <label for="name">Nombre</label>
+          <input id="name" name="name" type="text" required>
+
+          <label for="phone">Teléfono</label>
+          <input id="phone" name="phone" type="tel" required>
+
+          <label for="date">Fecha y hora</label>
+          <input id="date" name="date" type="datetime-local" required>
+
+          <label for="message">Observaciones</label>
+          <textarea id="message" name="message" rows="4"></textarea>
+
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn" type="submit">Enviar reserva</button>
+            <button class="btn secondary" type="button" onclick="location.href='tel:8495049632'">Llamar</button>
+          </div>
+        </form>
+
+        <aside>
+          <div class="panel card">
+            <h4 style="margin:0 0 8px;color:var(--cream)">Visítanos</h4>
+            <p style="margin:0;color:var(--muted)">Av, primera,Sabana De Payabo, Don Juan (D. M.)., Monte Plata, Provincia Monte Plata, República Dominicana,detra del dipensario medico.</p>
+            <p style="margin:6px 0 0;color:var(--muted)">Horario: Lun - juv 7:30-10:00 P.M • Sáb 7:30:00-23:00 • Dom 9:00-18:00</p>
+            <div style="margin-top:12px">
+              <iframe src="https://www.google.com/maps?q=Santo+Domingo+Dominican+Republic&output=embed" width="100%" height="200" style="border:0;border-radius:8px" aria-label="Mapa" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <div class="panel card" style="margin-top:12px">
+            <h4 style="margin:0 0 8px;color:var(--cream)">visitano</h4>
+            <p style="margin:0;color:var(--muted)">Si no encuentra la ubicacion llamanos </p>
+            <div style="margin-top:8px"><a href="#" style="color:var(--gold);text-decoration:none">Que nada te detenga</a> • <a href="#" style="color:var(--gold);text-decoration:none"</a></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- (rest of sections: bebidas, comida, bar, combos, galería, contacto) -->
+    <!-- Keep the same content you had previously (unchanged). For brevity they're omitted here but should remain in your file. -->
+
+    <!-- Footer -->
+
+
+
+
+
+
+
+    <footer style="margin-top:20px">
+      <div class="container">
+        <strong style="color:var(--cream)">Barra Sanoli</strong>
+        <p style="margin:6px 0 0;color:var(--muted)">© 2025 Barra Sanoli — Todos los derechos reservados</p>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:13px">Propiedad de: Ing. José Alberto S. Fivis &amp; María Jazmín Montero Britos</p>
+        <div class="footer-row" aria-label="Redes sociales en pie de página" style="justify-content:center;margin-top:10px">
+          <a href=https://www.instagram.com/barra_sanoli/ target="_blank" rel="noopener" aria-label="Instagram">Instagram</a> •
+          <a href="https://www.facebook.com/BARRASANOLI/ target="_blank" rel="noopener" aria-label="Facebook">Facebook</a> •
+          <a href=https://www.tiktok.com/@barra_sanoli?is_from_webapp=1&sender_device=pcV  target="_blank" rel="noopener" aria-label=>TikTok</a> •
+          <a href="https://wa.me/18098668481" target="_blank" rel="noopener" aria-label="WhatsApp">WhatsApp</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Lightbox (keeps previous functionality) -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-hidden="true" aria-label="Vista de imagen">
+    <button class="close" aria-label="Cerrar lightbox">✖</button>
+    <button class="nav-btn prev" aria-label="Imagen anterior" title="Anterior">‹</button>
+    <img src="" alt="" id="lightbox-img">
+    <button class="nav-btn next" aria-label="Siguiente imagen" title="Siguiente">›</button>
+  </div>
+
+  <!-- Back to top -->
+  <button id="toTop" class="to-top" aria-label="Volver arriba">↑</button>
+
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navBar = document.querySelector('.nav-bar');
+    if(menuToggle){
+      menuToggle.addEventListener('click', () => {
+        const expanded = navBar.classList.toggle('expanded');
+        menuToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      });
+    }
+
+    // Initialize hero video controls
+    const heroVideo = document.getElementById('heroVideo');
+    const vbToggle = document.getElementById('vbToggle');
+    const muteToggle = document.getElementById('muteToggle');
+
+    if(vbToggle && heroVideo){
+      vbToggle.addEventListener('click', () => {
+        if(heroVideo.paused){ heroVideo.play(); vbToggle.textContent = 'Pausa video'; }
+        else { heroVideo.pause(); vbToggle.textContent = 'Reproducir video'; }
+      });
+    }
+    if(muteToggle && heroVideo){
+      muteToggle.addEventListener('click', () => {
+        heroVideo.muted = !heroVideo.muted;
+        muteToggle.textContent = heroVideo.muted ? 'Silencio' : 'Sonido';
+      });
+    }
+
+    // Lazy load images (quick)
+    document.querySelectorAll('img[data-src]').forEach(img=>{
+      img.setAttribute('src', img.getAttribute('data-src'));
+      img.removeAttribute('data-src');
+    });
+
+    // Lightbox functionality
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lightbox-img');
+    const closeBtn = lightbox.querySelector('.close');
+    const prevBtn = lightbox.querySelector('.prev');
+    const nextBtn = lightbox.querySelector('.next');
+
+    const imgs = Array.from(document.querySelectorAll('.card img, .gallery img'));
+    let currentIndex = -1;
+
+    function openLightbox(idx){
+      currentIndex = idx;
+      const node = imgs[idx];
+      if(!node) return;
+      lbImg.src = node.src || node.getAttribute('data-src') || node.getAttribute('alt');
+      lbImg.alt = node.alt || '';
+      lightbox.classList.add('show');
+      lightbox.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox(){
+      lightbox.classList.remove('show');
+      lightbox.setAttribute('aria-hidden','true');
+      lbImg.src = '';
+      document.body.style.overflow = '';
+    }
+    function showNext(n){
+      if(imgs.length === 0) return;
+      currentIndex = (currentIndex + n + imgs.length) % imgs.length;
+      openLightbox(currentIndex);
+    }
+
+    imgs.forEach((img, i) => {
+      img.addEventListener('click', (e)=>{ openLightbox(i); });
+      img.addEventListener('keydown', (e)=>{ if(e.key==='Enter') openLightbox(i); });
+      img.tabIndex = 0;
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    prevBtn.addEventListener('click', ()=>showNext(-1));
+    nextBtn.addEventListener('click', ()=>showNext(1));
+
+    lightbox.addEventListener('click', (e)=>{
+      if(e.target === lightbox) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e)=>{
+      if(lightbox.classList.contains('show')){
+        if(e.key === 'Escape') closeLightbox();
+        if(e.key === 'ArrowRight') showNext(1);
+        if(e.key === 'ArrowLeft') showNext(-1);
+      }
+    });
+
+    // Back to top
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', ()=>{
+      if(window.scrollY > 400) toTop.classList.add('show'); else toTop.classList.remove('show');
+    });
+    toTop.addEventListener('click', ()=> window.scrollTo({top:0, behavior:'smooth'}));
+
+    // Reservation form
+    function submitForm(e){
+      e.preventDefault();
+      const name = document.getElementById('name') ? document.getElementById('name').value : 'Amigo';
+      alert('Gracias, ' + name + '! Tu solicitud de reserva fue recibida. Nos contactaremos pronto.');
+      if(document.getElementById('contactForm')) document.getElementById('contactForm').reset();
+      return false;
+    }
+
+    // Smooth anchor scrolling
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const target = document.querySelector(this.getAttribute('href'));
+        if(target){
+          e.preventDefault();
+          target.scrollIntoView({behavior:'smooth', block:'start'});
+          if(navBar.classList.contains('expanded')){ navBar.classList.remove('expanded'); menuToggle.setAttribute('aria-expanded','false'); }
+        }
+      });
+    });
+
+    // Accessibility: focus styles after keyboard navigation
+    (function(){
+      const handleFirstTab = (e) => {
+        if(e.key === 'Tab') {
+          document.body.classList.add('user-is-tabbing');
+          window.removeEventListener('keydown', handleFirstTab);
+        }
+      };
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+  </script>
+</body>
+</html>
+
